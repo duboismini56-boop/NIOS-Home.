@@ -147,7 +147,7 @@ private fun NiosHome() {
                     }
                 }
                 LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-                    items(homeApps, key = { it.name + (it.packageName ?: "") }) { app -> AppIcon(app, editing, selectedApps.contains(app), onClick = {
+                    items(homeApps, key = { it.name + (it.packageName ?: "") }) { app -> AppIcon(app, editing, onClick = {
                         if (editing) { if (selectedApps.contains(app)) selectedApps.remove(app) else selectedApps.add(app); return@AppIcon }
                         if (app.name.startsWith("Dossier:")) { openedFolder = homeFolders.firstOrNull { it.name == app.name.removePrefix("Dossier: ") }; return@AppIcon }
                         if (app.name == "Réglages") settings = true
@@ -159,7 +159,7 @@ private fun NiosHome() {
                         } else if (app.name == "Safari") {
                             context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com")))
                         } else folder = true
-                    }, onLongClick = { editing = true; selectedApps.clear(); selectedApps.add(app) }, onRemove = { homeApps.remove(app); selectedApps.remove(app) }) }
+                    }, selected = selectedApps.contains(app), onLongClick = { editing = true; selectedApps.clear(); selectedApps.add(app) }, onRemove = { homeApps.remove(app); selectedApps.remove(app) }) }
                 }
             } else {
                 Text("Bibliothèque d’apps", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
@@ -229,7 +229,7 @@ private fun NiosHome() {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-private fun AppIcon(app: AppItem, editing: Boolean, selected: Boolean = false, onClick: () -> Unit, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}) {
+private fun AppIcon(app: AppItem, editing: Boolean, onClick: () -> Unit, selected: Boolean = false, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick).alpha(if (editing) .88f else 1f)) {
         Box {
             Box(Modifier.size(58.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(app.tint, app.tint.copy(alpha = .72f)))), contentAlignment = Alignment.Center) {
