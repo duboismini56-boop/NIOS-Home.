@@ -71,6 +71,12 @@ private val apps = listOf(
 @Composable
 private fun NiosHome() {
     val context = LocalContext.current
+    val installedApps = remember {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+        context.packageManager.queryIntentActivities(intent, 0).map { info ->
+            AppItem(info.loadLabel(context.packageManager).toString(), "◉", Color(0xFF626B80), info.activityInfo.packageName)
+        }.distinctBy { it.packageName }.sortedBy { it.name.lowercase(Locale.getDefault()) }
+    }
     var page by remember { mutableIntStateOf(0) }
     var folder by remember { mutableStateOf(false) }
     var control by remember { mutableStateOf(false) }
@@ -133,7 +139,8 @@ private fun NiosHome() {
                     } }
                 }
             } else {
-                Text("Bibliothèque d’apps", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)\n                Text("${installedApps.size} applications installées", color = Muted, fontSize = 12.sp)
+                Text("Bibliothèque d’apps", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                Text("${installedApps.size} applications installées", color = Muted, fontSize = 12.sp)\n                Text("${installedApps.size} applications installées", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(18.dp))
                 Text("Suggestions", color = Muted, fontSize = 13.sp)
                 Spacer(Modifier.height(14.dp))
