@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
 }
 
 private data class AppItem(val name: String, val glyph: String, val tint: Color, val packageName: String? = null)
+private data class HomeFolder(val name: String, val apps: List<AppItem>)
 private val apps = listOf(
     AppItem("Téléphone", "☎", Color(0xFF25C76A), "com.android.dialer"),
     AppItem("Safari", "◉", Color(0xFF1688F8)),
@@ -73,6 +74,11 @@ private val apps = listOf(
 @Composable
 private fun NiosHome() {
     val homeApps = remember { mutableStateListOf<AppItem>().apply { addAll(apps) } }
+    val selectedApps = remember { mutableStateListOf<AppItem>() }
+    val homeFolders = remember { mutableStateListOf<HomeFolder>() }
+    var folderName by remember { mutableStateOf("") }
+    var namingFolder by remember { mutableStateOf(false) }
+    var openedFolder by remember { mutableStateOf<HomeFolder?>(null) }
     val context = LocalContext.current
     val installedApps = remember {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -132,13 +138,18 @@ private fun NiosHome() {
                 Spacer(Modifier.height(28.dp))
                 if (editing) {
                     Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                        Text("Mode édition · Touchez − pour retirer", color = Muted, fontSize = 11.sp)
-                        Text("Terminé", color = White, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { editing = false })
+                        Text("Sélectionnez des icônes pour les organiser", color = Muted, fontSize = 11.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("Dossier +", color = if (selectedApps.size >= 2) White else Muted, fontSize = 12.sp, modifier = Modifier.clickable { if (selectedApps.size >= 2) namingFolder = true })
+                            Spacer(Modifier.width(14.dp))
+                            Text("Terminé", color = White, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { editing = false; selectedApps.clear() })
+                        }
                     }
                 }
                 LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-                    items(homeApps, key = { it.name + (it.packageName ?: "") }) { app -> AppIcon(app, editing, onClick = {
-                        if (editing) return@AppIcon
+                    items(homeApps, key = { it.name + (it.packageName ?: "") }) { app -> AppIcon(app, editing, selectedApps.contains(app), onClick = {
+                        if (editing) { if (selectedApps.contains(app)) selectedApps.remove(app) else selectedApps.add(app); return@AppIcon }
+                        if (app.name.startsWith("Dossier:")) { openedFolder = homeFolders.firstOrNull { it.name == app.name.removePrefix("Dossier: ") }; return@AppIcon }
                         if (app.name == "Réglages") settings = true
                         else if (app.name == "Photos") folder = true
                         else if (app.packageName != null) {
@@ -148,7 +159,7 @@ private fun NiosHome() {
                         } else if (app.name == "Safari") {
                             context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com")))
                         } else folder = true
-                    }, onLongClick = { editing = true }, onRemove = { homeApps.remove(app) }) }
+                    }, onLongClick = { editing = true; selectedApps.clear(); selectedApps.add(app) }, onRemove = { homeApps.remove(app); selectedApps.remove(app) }) }
                 }
             } else {
                 Text("Bibliothèque d’apps", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
@@ -202,6 +213,15 @@ private fun NiosHome() {
         if (settings) NiosSettingsScreen(onClose = { settings = false }, onLockScreen = { lockPreview = true }, onWallpaper = { wallpaperPicker = true })
         if (lockPreview) NiosLockScreenPreview(onClose = { lockPreview = false })
         if (wallpaperPicker) AlertDialog(onDismissRequest = { wallpaperPicker = false }, containerColor = Panel, title = { Text("Fond d’écran", color = White) }, text = { Column { listOf("Minuit", "Violet profond", "Bleu arctique").forEachIndexed { index, name -> Row(Modifier.fillMaxWidth().clickable { wallpaper = index; wallpaperPicker = false }.padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(CircleShape).background(listOf(Color(0xFF151923), Color(0xFF342B4A), Color(0xFF27404A))[index])); Spacer(Modifier.width(12.dp)); Text(name, color = White) } } } }, confirmButton = { TextButton(onClick = { wallpaperPicker = false }) { Text("Fermer", color = White) } })
+        if (namingFolder) AlertDialog(onDismissRequest = { namingFolder = false }, containerColor = Panel, title = { Text("Nouveau dossier", color = White) }, text = { OutlinedTextField(value = folderName, onValueChange = { folderName = it }, label = { Text("Nom du dossier") }, singleLine = true) }, confirmButton = { TextButton(onClick = {
+            val name = folderName.trim().ifBlank { "Applications" }
+            val group = HomeFolder(name, selectedApps.toList())
+            homeFolders.add(group)
+            homeApps.removeAll(selectedApps.toSet())
+            homeApps.add(AppItem("Dossier: $name", "▦", Color(0xFF69758C)))
+            selectedApps.clear(); folderName = ""; namingFolder = false; editing = false
+        }) { Text("Créer", color = White) } }, dismissButton = { TextButton(onClick = { namingFolder = false }) { Text("Annuler", color = Muted) } })
+        if (openedFolder != null) AlertDialog(onDismissRequest = { openedFolder = null }, containerColor = Panel, title = { Text(openedFolder!!.name, color = White) }, text = { Column { openedFolder!!.apps.forEach { item -> Text(item.name, color = White, modifier = Modifier.fillMaxWidth().clickable { item.packageName?.let { pkg -> context.packageManager.getLaunchIntentForPackage(pkg)?.let(context::startActivity) }; openedFolder = null }.padding(12.dp)) } } }, confirmButton = { TextButton(onClick = { openedFolder = null }) { Text("Fermer", color = White) } })
         if (folder) AlertDialog(onDismissRequest = { folder = false }, containerColor = Color(0xFF242731), title = { Text("Réseaux sociaux", color = White) }, text = {
             Column { listOf("Instagram", "TikTok", "YouTube", "Chrome").forEach { Text(it, color = White, modifier = Modifier.fillMaxWidth().clickable { folder = false }.padding(12.dp)) } }
         }, confirmButton = { TextButton(onClick = { folder = false }) { Text("Fermer", color = White) } })
@@ -209,7 +229,7 @@ private fun NiosHome() {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-private fun AppIcon(app: AppItem, editing: Boolean, onClick: () -> Unit, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}) {
+private fun AppIcon(app: AppItem, editing: Boolean, selected: Boolean = false, onClick: () -> Unit, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick).alpha(if (editing) .88f else 1f)) {
         Box {
             Box(Modifier.size(58.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(app.tint, app.tint.copy(alpha = .72f)))), contentAlignment = Alignment.Center) {
