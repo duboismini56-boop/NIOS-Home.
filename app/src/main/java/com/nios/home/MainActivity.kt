@@ -236,6 +236,7 @@ private fun NiosHome() {
     }
 }
 
+@Composable
 @OptIn(ExperimentalFoundationApi::class)
 private fun AppIcon(app: AppItem, editing: Boolean, selected: Boolean = false, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick).alpha(if (editing) .88f else 1f)) {
