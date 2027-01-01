@@ -140,6 +140,14 @@ private fun NiosHome() {
                     Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text("Sélectionnez des icônes pour les organiser", color = Muted, fontSize = 11.sp)
                         Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text("↑", color = if (selectedApps.size == 1 && homeApps.indexOf(selectedApps.first()) > 0) White else Muted, fontSize = 17.sp, modifier = Modifier.clickable {
+                                if (selectedApps.size == 1) { val i = homeApps.indexOf(selectedApps.first()); if (i > 0) { val item = homeApps.removeAt(i); homeApps.add(i - 1, item) } }
+                            })
+                            Spacer(Modifier.width(9.dp))
+                            Text("↓", color = if (selectedApps.size == 1 && homeApps.indexOf(selectedApps.first()) in 0 until (homeApps.size - 1)) White else Muted, fontSize = 17.sp, modifier = Modifier.clickable {
+                                if (selectedApps.size == 1) { val i = homeApps.indexOf(selectedApps.first()); if (i >= 0 && i < homeApps.lastIndex) { val item = homeApps.removeAt(i); homeApps.add(i + 1, item) } }
+                            })
+                            Spacer(Modifier.width(12.dp))
                             Text("Dossier +", color = if (selectedApps.size >= 2) White else Muted, fontSize = 12.sp, modifier = Modifier.clickable { if (selectedApps.size >= 2) namingFolder = true })
                             Spacer(Modifier.width(14.dp))
                             Text("Terminé", color = White, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { editing = false; selectedApps.clear() })
