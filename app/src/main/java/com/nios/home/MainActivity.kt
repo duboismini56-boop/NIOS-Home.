@@ -90,7 +90,7 @@ private fun NiosHome() {
                     })
                 }.padding(horizontal = 22.dp)
         ) {
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp).clickable { control = true }, horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text("N.IOS", color = White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("21:47", color = White, fontSize = 12.sp)
