@@ -75,7 +75,8 @@ private fun NiosHome() {
     var folder by remember { mutableStateOf(false) }
     var control by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
-    var settings by remember { mutableStateOf(false) }\n    var lockPreview by remember { mutableStateOf(false) }
+    var settings by remember { mutableStateOf(false) }
+    var lockPreview by remember { mutableStateOf(false) }
     val date = remember { SimpleDateFormat("EEEE d MMMM", Locale.FRENCH).format(Date()).replaceFirstChar { it.uppercase() } }
     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF151923), Ink, Color(0xFF090A0E))))) {
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0x333D465E), Color.Transparent), radius = 900f)))
@@ -179,7 +180,8 @@ private fun NiosHome() {
                 Slider(value = .55f, onValueChange = {}, colors = SliderDefaults.colors(thumbColor = White, activeTrackColor = White))
             }
         }
-        if (settings) NiosSettingsScreen(onClose = { settings = false }, onLockScreen = { lockPreview = true })\n        if (lockPreview) NiosLockScreenPreview(onClose = { lockPreview = false })
+        if (settings) NiosSettingsScreen(onClose = { settings = false }, onLockScreen = { lockPreview = true })
+        if (lockPreview) NiosLockScreenPreview(onClose = { lockPreview = false })
         if (folder) AlertDialog(onDismissRequest = { folder = false }, containerColor = Color(0xFF242731), title = { Text("Réseaux sociaux", color = White) }, text = {
             Column { listOf("Instagram", "TikTok", "YouTube", "Chrome").forEach { Text(it, color = White, modifier = Modifier.fillMaxWidth().clickable { folder = false }.padding(12.dp)) } }
         }, confirmButton = { TextButton(onClick = { folder = false }) { Text("Fermer", color = White) } })
