@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun NiosSettingsScreen(onClose: () -> Unit) {
+fun NiosSettingsScreen(onClose: () -> Unit, onLockScreen: () -> Unit = {}) {
     var darkMode by remember { mutableStateOf(true) }
     var animations by remember { mutableStateOf(true) }
     var haptics by remember { mutableStateOf(false) }
@@ -76,7 +76,7 @@ fun NiosSettingsScreen(onClose: () -> Unit) {
             Text("SYSTÈME", color = muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
             Spacer(Modifier.height(9.dp))
             Column(Modifier.fillMaxWidth().background(card, RoundedCornerShape(18.dp)).padding(horizontal = 15.dp)) {
-                SettingRow("Écran verrouillé", "Aperçu du style N.IOS", Icons.Default.Lock)
+                SettingRow("Écran verrouillé", "Aperçu du style N.IOS", Icons.Default.Lock, onLockScreen)
                 Divider(color = Color(0xFF30333D))
                 SettingRow("Notifications", "Gestion des alertes", Icons.Default.Notifications)
                 Divider(color = Color(0xFF30333D))
@@ -105,8 +105,8 @@ private fun SettingSwitch(title: String, subtitle: String, checked: Boolean, onC
 }
 
 @Composable
-private fun SettingRow(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
-    Row(Modifier.fillMaxWidth().clickable { }.padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun SettingRow(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = Color(0xFFE6E8EF), modifier = Modifier.size(21.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
