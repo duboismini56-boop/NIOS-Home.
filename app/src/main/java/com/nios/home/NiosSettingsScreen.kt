@@ -80,7 +80,9 @@ fun NiosSettingsScreen(onClose: () -> Unit, onLockScreen: () -> Unit = {}, onWal
                 Divider(color = Color(0xFF30333D))
                 SettingRow("Fond d’écran", "Choisir une ambiance N.IOS", Icons.Default.Wallpaper, onWallpaper)
                 Divider(color = Color(0xFF30333D))
-                SettingRow("Notifications", "Gestion des alertes Android", Icons.Default.Notifications, { })\n                Divider(color = Color(0xFF30333D))\n                SettingRow("Confidentialité et sécurité", "Options Android", Icons.Default.Security)
+                SettingRow("Notifications", "Gestion des alertes Android", Icons.Default.Notifications)
+                Divider(color = Color(0xFF30333D))
+                SettingRow("Confidentialité et sécurité", "Options Android", Icons.Default.Security)
                 Divider(color = Color(0xFF30333D))
                 SettingRow("À propos de N.IOS", "Version 0.2.0", Icons.Default.Info)
             }
