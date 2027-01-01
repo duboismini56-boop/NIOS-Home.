@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun NiosSettingsScreen(onClose: () -> Unit, onLockScreen: () -> Unit = {}) {
+fun NiosSettingsScreen(onClose: () -> Unit, onLockScreen: () -> Unit = {}, onWallpaper: () -> Unit = {}) {
     var darkMode by remember { mutableStateOf(true) }
     var animations by remember { mutableStateOf(true) }
     var haptics by remember { mutableStateOf(false) }
@@ -78,9 +78,9 @@ fun NiosSettingsScreen(onClose: () -> Unit, onLockScreen: () -> Unit = {}) {
             Column(Modifier.fillMaxWidth().background(card, RoundedCornerShape(18.dp)).padding(horizontal = 15.dp)) {
                 SettingRow("Écran verrouillé", "Aperçu du style N.IOS", Icons.Default.Lock, onLockScreen)
                 Divider(color = Color(0xFF30333D))
-                SettingRow("Notifications", "Gestion des alertes", Icons.Default.Notifications)
+                SettingRow("Fond d’écran", "Choisir une ambiance N.IOS", Icons.Default.Wallpaper, onWallpaper)
                 Divider(color = Color(0xFF30333D))
-                SettingRow("Confidentialité et sécurité", "Options Android", Icons.Default.Security)
+                SettingRow("Notifications", "Gestion des alertes Android", Icons.Default.Notifications, { })\n                Divider(color = Color(0xFF30333D))\n                SettingRow("Confidentialité et sécurité", "Options Android", Icons.Default.Security)
                 Divider(color = Color(0xFF30333D))
                 SettingRow("À propos de N.IOS", "Version 0.2.0", Icons.Default.Info)
             }
