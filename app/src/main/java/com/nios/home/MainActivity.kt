@@ -133,12 +133,12 @@ private fun NiosHome() {
                     } }
                 }
             } else {
-                Text("Bibliothèque d’apps", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
+                Text("Bibliothèque d’apps", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)\n                Text("${installedApps.size} applications installées", color = Muted, fontSize = 12.sp)
                 Spacer(Modifier.height(18.dp))
                 Text("Suggestions", color = Muted, fontSize = 13.sp)
                 Spacer(Modifier.height(14.dp))
                 LazyVerticalGrid(columns = GridCells.Fixed(4), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-                    items(apps) { AppIcon(it, false) { } }
+                    items(installedApps) { app -> AppIcon(app, false) { app.packageName?.let { pkg -> context.packageManager.getLaunchIntentForPackage(pkg)?.let(context::startActivity) } } }
                 }
             }
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center) {
