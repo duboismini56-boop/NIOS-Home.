@@ -6,6 +6,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -70,6 +72,7 @@ private val apps = listOf(
 
 @Composable
 private fun NiosHome() {
+    val homeApps = remember { mutableStateListOf<AppItem>().apply { addAll(apps) } }
     val context = LocalContext.current
     val installedApps = remember {
         val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
@@ -127,8 +130,15 @@ private fun NiosHome() {
                     }
                 }
                 Spacer(Modifier.height(28.dp))
+                if (editing) {
+                    Row(Modifier.fillMaxWidth().padding(bottom = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        Text("Mode édition · Touchez − pour retirer", color = Muted, fontSize = 11.sp)
+                        Text("Terminé", color = White, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable { editing = false })
+                    }
+                }
                 LazyVerticalGrid(columns = GridCells.Fixed(4), modifier = Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
-                    items(apps) { app -> AppIcon(app, editing) {
+                    items(homeApps, key = { it.name + (it.packageName ?: "") }) { app -> AppIcon(app, editing, onClick = {
+                        if (editing) return@AppIcon
                         if (app.name == "Réglages") settings = true
                         else if (app.name == "Photos") folder = true
                         else if (app.packageName != null) {
@@ -138,7 +148,7 @@ private fun NiosHome() {
                         } else if (app.name == "Safari") {
                             context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://www.google.com")))
                         } else folder = true
-                    } }
+                    }, onLongClick = { editing = true }, onRemove = { homeApps.remove(app) }) }
                 }
             } else {
                 Text("Bibliothèque d’apps", color = White, fontSize = 29.sp, fontWeight = FontWeight.Bold)
@@ -198,11 +208,18 @@ private fun NiosHome() {
     }
 }
 
-@Composable
-private fun AppIcon(app: AppItem, editing: Boolean, onClick: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clickable(onClick = onClick).alpha(if (editing) .8f else 1f)) {
-        Box(Modifier.size(58.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(app.tint, app.tint.copy(alpha = .72f)))), contentAlignment = Alignment.Center) {
-            Text(app.glyph, color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Light)
+@OptIn(ExperimentalFoundationApi::class)
+private fun AppIcon(app: AppItem, editing: Boolean, onClick: () -> Unit, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick).alpha(if (editing) .88f else 1f)) {
+        Box {
+            Box(Modifier.size(58.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(app.tint, app.tint.copy(alpha = .72f)))), contentAlignment = Alignment.Center) {
+                Text(app.glyph, color = Color.White, fontSize = 31.sp, fontWeight = FontWeight.Light)
+            }
+            if (editing) {
+                Box(Modifier.align(Alignment.TopStart).offset(x = (-5).dp, y = (-5).dp).size(19.dp).clip(CircleShape).background(Color(0xFFFF4B55)).clickable(onClick = onRemove), contentAlignment = Alignment.Center) {
+                    Text("−", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                }
+            }
         }
         Spacer(Modifier.height(6.dp))
         Text(app.name, color = White, fontSize = 10.sp, maxLines = 1)
