@@ -76,9 +76,9 @@ private fun NiosHome() {
     var control by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf(false) }
     var settings by remember { mutableStateOf(false) }
-    var lockPreview by remember { mutableStateOf(false) }
+    var lockPreview by remember { mutableStateOf(false) }\n    var wallpaperPicker by remember { mutableStateOf(false) }\n    var wallpaper by remember { mutableIntStateOf(0) }
     val date = remember { SimpleDateFormat("EEEE d MMMM", Locale.FRENCH).format(Date()).replaceFirstChar { it.uppercase() } }
-    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF151923), Ink, Color(0xFF090A0E))))) {
+    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(when (wallpaper) { 1 -> listOf(Color(0xFF342B4A), Color(0xFF151020), Ink); 2 -> listOf(Color(0xFF27404A), Color(0xFF101B22), Ink); else -> listOf(Color(0xFF151923), Ink, Color(0xFF090A0E)) }))) {
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0x333D465E), Color.Transparent), radius = 900f)))
         Column(
             Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()
@@ -180,8 +180,8 @@ private fun NiosHome() {
                 Slider(value = .55f, onValueChange = {}, colors = SliderDefaults.colors(thumbColor = White, activeTrackColor = White))
             }
         }
-        if (settings) NiosSettingsScreen(onClose = { settings = false }, onLockScreen = { lockPreview = true })
-        if (lockPreview) NiosLockScreenPreview(onClose = { lockPreview = false })
+        if (settings) NiosSettingsScreen(onClose = { settings = false }, onLockScreen = { lockPreview = true }, onWallpaper = { wallpaperPicker = true })
+        if (lockPreview) NiosLockScreenPreview(onClose = { lockPreview = false })\n        if (wallpaperPicker) AlertDialog(onDismissRequest = { wallpaperPicker = false }, containerColor = Panel, title = { Text("Fond d’écran", color = White) }, text = { Column { listOf("Minuit", "Violet profond", "Bleu arctique").forEachIndexed { index, name -> Row(Modifier.fillMaxWidth().clickable { wallpaper = index; wallpaperPicker = false }.padding(vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(34.dp).clip(CircleShape).background(listOf(Color(0xFF151923), Color(0xFF342B4A), Color(0xFF27404A))[index])); Spacer(Modifier.width(12.dp)); Text(name, color = White) } } } }, confirmButton = { TextButton(onClick = { wallpaperPicker = false }) { Text("Fermer", color = White) } })
         if (folder) AlertDialog(onDismissRequest = { folder = false }, containerColor = Color(0xFF242731), title = { Text("Réseaux sociaux", color = White) }, text = {
             Column { listOf("Instagram", "TikTok", "YouTube", "Chrome").forEach { Text(it, color = White, modifier = Modifier.fillMaxWidth().clickable { folder = false }.padding(12.dp)) } }
         }, confirmButton = { TextButton(onClick = { folder = false }) { Text("Fermer", color = White) } })
