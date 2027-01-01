@@ -229,7 +229,7 @@ private fun NiosHome() {
 }
 
 @OptIn(ExperimentalFoundationApi::class)
-private fun AppIcon(app: AppItem, editing: Boolean, onClick: () -> Unit, selected: Boolean = false, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}) {
+private fun AppIcon(app: AppItem, editing: Boolean, selected: Boolean = false, onLongClick: () -> Unit = {}, onRemove: () -> Unit = {}, onClick: () -> Unit) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick).alpha(if (editing) .88f else 1f)) {
         Box {
             Box(Modifier.size(58.dp).clip(RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(app.tint, app.tint.copy(alpha = .72f)))), contentAlignment = Alignment.Center) {
